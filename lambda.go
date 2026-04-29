@@ -121,11 +121,77 @@ func (l *LambdaClient) Invoke(input InvokeInput) (map[string]interface{}, error)
 
 // Delete deletes a Lambda function
 func (l *LambdaClient) Delete(functionName string) error {
-	reqBody := map[string]interface{}{
-		"Action":       "DeleteFunction",
-		"FunctionName": functionName,
+	_, err := l.client.Delete(fmt.Sprintf("/lambda/2015-03-31/functions/%s", functionName))
+	return err
+}
+
+// List returns all Lambda functions
+func (l *LambdaClient) List() ([]*LambdaFunction, error) {
+	respBody, err := l.client.Get("/lambda/2015-03-31/functions")
+	if err != nil {
+		return nil, err
 	}
 
-	_, err := l.client.Post("/aws/lambda", reqBody)
-	return err
+	var response struct {
+		Functions []struct {
+			FunctionID   string `json:"FunctionId"`
+			FunctionName string `json:"FunctionName"`
+			Runtime      string `json:"Runtime"`
+			MemorySize   int    `json:"MemorySize"`
+			Timeout      int    `json:"Timeout"`
+			State        string `json:"State"`
+			FunctionArn  string `json:"FunctionArn"`
+		} `json:"Functions"`
+	}
+
+	if err := json.Unmarshal(respBody, &response); err != nil {
+		return nil, fmt.Errorf("failed to parse response: %w", err)
+	}
+
+	functions := make([]*LambdaFunction, len(response.Functions))
+	for i, fn := range response.Functions {
+		functions[i] = &LambdaFunction{
+			ID:           fn.FunctionID,
+			FunctionName: fn.FunctionName,
+			Runtime:      fn.Runtime,
+			MemoryMB:     fn.MemorySize,
+			Timeout:      fn.Timeout,
+			State:        fn.State,
+			Arn:          fn.FunctionArn,
+		}
+	}
+
+	return functions, nil
+}
+
+// Get retrieves a specific Lambda function by name
+func (l *LambdaClient) Get(functionName string) (*LambdaFunction, error) {
+	respBody, err := l.client.Get(fmt.Sprintf("/lambda/2015-03-31/functions/%s", functionName))
+	if err != nil {
+		return nil, err
+	}
+
+	var response struct {
+		FunctionID   string `json:"FunctionId"`
+		FunctionName string `json:"FunctionName"`
+		Runtime      string `json:"Runtime"`
+		MemorySize   int    `json:"MemorySize"`
+		Timeout      int    `json:"Timeout"`
+		State        string `json:"State"`
+		FunctionArn  string `json:"FunctionArn"`
+	}
+
+	if err := json.Unmarshal(respBody, &response); err != nil {
+		return nil, fmt.Errorf("failed to parse response: %w", err)
+	}
+
+	return &LambdaFunction{
+		ID:           response.FunctionID,
+		FunctionName: response.FunctionName,
+		Runtime:      response.Runtime,
+		MemoryMB:     response.MemorySize,
+		Timeout:      response.Timeout,
+		State:        response.State,
+		Arn:          response.FunctionArn,
+	}, nil
 }

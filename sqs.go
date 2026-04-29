@@ -149,3 +149,55 @@ func (s *SQSClient) DeleteQueue(queueURL string) error {
 	_, err := s.client.Post("/aws/sqs", reqBody)
 	return err
 }
+
+// DeleteMessage deletes a message from an SQS queue using its receipt handle
+func (s *SQSClient) DeleteMessage(queueURL, receiptHandle string) error {
+	reqBody := map[string]interface{}{
+		"Action":        "DeleteMessage",
+		"QueueUrl":      queueURL,
+		"ReceiptHandle": receiptHandle,
+	}
+
+	_, err := s.client.Post("/aws/sqs", reqBody)
+	return err
+}
+
+// GetQueueAttributes retrieves attributes of an SQS queue
+// attributeNames is a list of attribute names to retrieve, e.g. ["All"], ["ApproximateNumberOfMessages"]
+func (s *SQSClient) GetQueueAttributes(queueURL string, attributeNames []string) (map[string]string, error) {
+	if len(attributeNames) == 0 {
+		attributeNames = []string{"All"}
+	}
+
+	reqBody := map[string]interface{}{
+		"Action":         "GetQueueAttributes",
+		"QueueUrl":       queueURL,
+		"AttributeNames": attributeNames,
+	}
+
+	respBody, err := s.client.Post("/aws/sqs", reqBody)
+	if err != nil {
+		return nil, err
+	}
+
+	var response struct {
+		Attributes map[string]string `json:"Attributes"`
+	}
+
+	if err := json.Unmarshal(respBody, &response); err != nil {
+		return nil, fmt.Errorf("failed to parse response: %w", err)
+	}
+
+	return response.Attributes, nil
+}
+
+// PurgeQueue deletes all messages from an SQS queue
+func (s *SQSClient) PurgeQueue(queueURL string) error {
+	reqBody := map[string]interface{}{
+		"Action":   "PurgeQueue",
+		"QueueUrl": queueURL,
+	}
+
+	_, err := s.client.Post("/aws/sqs", reqBody)
+	return err
+}

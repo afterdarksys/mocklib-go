@@ -16,12 +16,34 @@ type Client struct {
 	BaseURL    string
 	HTTPClient *http.Client
 
-	// Resource clients
+	// AWS resource clients
 	VPC      *VPCClient
 	Lambda   *LambdaClient
 	DynamoDB *DynamoDBClient
 	SQS      *SQSClient
+	EC2      *EC2Client
+	STS      *STSClient
+	SNS      *SNSClient
+	Route53  *Route53Client
 	Storage  *StorageClient
+
+	// Hierarchical resource clients
+	Organization *OrganizationClient
+	Domain       *DomainClient
+	Cloud        *CloudClient
+	Project      *ProjectClient
+
+	// IAM resource clients
+	IAM *IAMClient
+
+	// Multi-cloud resource clients
+	OCI        *OCIClient
+	GCPCompute *GCPComputeClient
+	Azure      *AzureClient
+
+	// Data generation and utilities
+	Generator *GeneratorClient
+	Utilities *UtilitiesClient
 }
 
 // Config holds client configuration
@@ -47,12 +69,34 @@ func NewClient(apiKey string) (*Client, error) {
 		},
 	}
 
-	// Initialize resource clients
+	// Initialize AWS resource clients
 	client.VPC = &VPCClient{client: client}
 	client.Lambda = &LambdaClient{client: client}
 	client.DynamoDB = &DynamoDBClient{client: client}
 	client.SQS = &SQSClient{client: client}
+	client.EC2 = &EC2Client{client: client}
+	client.STS = &STSClient{client: client}
+	client.SNS = &SNSClient{client: client}
+	client.Route53 = &Route53Client{client: client}
 	client.Storage = &StorageClient{client: client}
+
+	// Initialize hierarchical resource clients
+	client.Organization = &OrganizationClient{client: client}
+	client.Domain = &DomainClient{client: client}
+	client.Cloud = &CloudClient{client: client}
+	client.Project = &ProjectClient{client: client}
+
+	// Initialize IAM client
+	client.IAM = &IAMClient{client: client}
+
+	// Initialize multi-cloud resource clients
+	client.OCI = &OCIClient{client: client}
+	client.GCPCompute = &GCPComputeClient{client: client}
+	client.Azure = &AzureClient{client: client}
+
+	// Initialize data generation and utilities
+	client.Generator = &GeneratorClient{client: client}
+	client.Utilities = &UtilitiesClient{client: client}
 
 	return client, nil
 }
