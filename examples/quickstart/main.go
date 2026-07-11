@@ -15,7 +15,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Println("MockLib Go SDK - Quick Start\n")
+	fmt.Print("MockLib Go SDK - Quick Start\n\n")
 
 	// Create VPC
 	fmt.Println("Creating VPC...")

@@ -19,7 +19,7 @@ func main() {
 	// ========================================================================
 
 	// Create a VPC
-	vpc, err := client.VPC.Create(mocklib.CreateVPCParams{
+	vpc, err := client.VPC.Create(mocklib.CreateVPCInput{
 		CIDRBlock:          "10.0.0.0/16",
 		EnableDNSHostnames: true,
 		EnableDNSSupport:   true,
@@ -30,10 +30,10 @@ func main() {
 	fmt.Printf("Created VPC: %s\n", vpc.ID)
 
 	// Create a Lambda function
-	lambda, err := client.Lambda.Create(mocklib.CreateLambdaParams{
+	lambda, err := client.Lambda.Create(mocklib.CreateFunctionInput{
 		FunctionName: "my-api",
 		Runtime:      "python3.9",
-		MemoryMB:     256,
+		MemorySize:   256,
 		Timeout:      30,
 	})
 	if err != nil {
@@ -42,9 +42,9 @@ func main() {
 	fmt.Printf("Created Lambda: %s\n", lambda.FunctionName)
 
 	// Create a DynamoDB table
-	table, err := client.DynamoDB.CreateTable(mocklib.CreateTableParams{
-		TableName:    "users",
-		PartitionKey: "user_id",
+	table, err := client.DynamoDB.CreateTable(mocklib.CreateTableInput{
+		TableName:        "users",
+		PartitionKey:     "user_id",
 		PartitionKeyType: "S",
 	})
 	if err != nil {
@@ -53,7 +53,7 @@ func main() {
 	fmt.Printf("Created DynamoDB table: %s\n", table.TableName)
 
 	// Create an SQS queue
-	queue, err := client.SQS.CreateQueue(mocklib.CreateQueueParams{
+	queue, err := client.SQS.CreateQueue(mocklib.CreateQueueInput{
 		QueueName:         "my-queue",
 		VisibilityTimeout: 30,
 	})
@@ -63,7 +63,7 @@ func main() {
 	fmt.Printf("Created SQS queue: %s\n", queue.QueueURL)
 
 	// Create a storage bucket
-	bucket, err := client.Storage.CreateBucket(mocklib.CreateBucketParams{
+	bucket, err := client.Storage.CreateBucket(mocklib.CreateBucketInput{
 		BucketName: "my-bucket",
 		Provider:   "s3",
 		Region:     "us-east-1",
