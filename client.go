@@ -63,7 +63,7 @@ func NewClient(apiKey string) (*Client, error) {
 
 	client := &Client{
 		APIKey:  apiKey,
-		BaseURL: "https://api.mockfactory.io/v1",
+		BaseURL: "https://mockfactory.io/api/v1",
 		HTTPClient: &http.Client{
 			Timeout: 30 * time.Second,
 		},
@@ -133,7 +133,7 @@ func (c *Client) request(method, endpoint string, body interface{}) ([]byte, err
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	req.Header.Set("Authorization", "Bearer "+c.APIKey)
+	req.Header.Set("X-API-Key", c.APIKey)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "mocklib-go/0.1.0")
 
